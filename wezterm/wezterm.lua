@@ -17,10 +17,10 @@ config.default_prog = {
     .. "exec tmux attach-session -t claude",
 }
 
--- Start in native full screen
+-- Start maximized (fills the screen but keeps the menu bar/dock, not native full screen)
 wezterm.on("gui-startup", function(cmd)
   local _, _, window = wezterm.mux.spawn_window(cmd or {})
-  window:gui_window():toggle_fullscreen()
+  window:gui_window():maximize()
 end)
 
 -- ---- Liquid glass look ----
