@@ -1,1 +1,6 @@
-tmux-main
+#!/usr/bin/env bash
+# `dev [dir]` -> tmux-main [dir]
+# A plain script instead of a symlink: Windows git needs core.symlinks=true (and Developer
+# Mode) to check symlinks out as real symlinks, otherwise it writes a text file containing
+# just the link target -- which silently does nothing when "run". This works everywhere.
+exec tmux-main "$@"

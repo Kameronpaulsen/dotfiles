@@ -1,6 +1,10 @@
 -- UI options for the "liquid glass" look
 vim.o.termguicolors = true
-vim.o.winborder = "rounded" -- rounded borders on all floating windows (hover, diagnostics, etc.)
+-- winborder needs Neovim >= 0.11; guard it so older builds (e.g. a stale WSL package) don't
+-- hard-error on startup -- they just lose the rounded-border styling on floats.
+pcall(function()
+  vim.o.winborder = "rounded" -- rounded borders on all floating windows (hover, diagnostics, etc.)
+end)
 vim.o.winblend = 3          -- frosted, slightly see-through floating windows
 vim.o.pumblend = 3          -- same for the completion popup
 vim.o.cursorline = true

@@ -11,6 +11,19 @@
 # GUI launches (Finder/Spotlight/Dock) get a minimal PATH without Homebrew
 export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$PATH"
 
+# On WSL there's no native `claude` on PATH; fall back to the Windows build reachable
+# through interop (WSL requires the .exe suffix for Windows binaries). Also point nvim at
+# this repo's own config under a separate NVIM_APPNAME, so it doesn't collide with whatever
+# ~/.config/nvim is already in use in that WSL distro for everyday editing.
+claude_cmd=claude
+nvim_cmd=nvim
+if [[ "$(uname -r)" == *[Mm]icrosoft* ]]; then
+  if ! command -v claude >/dev/null 2>&1 && command -v claude.exe >/dev/null 2>&1; then
+    claude_cmd=claude.exe
+  fi
+  nvim_cmd="NVIM_APPNAME=dotfiles-nvim nvim"
+fi
+
 if [ -n "$1" ]; then
   dir=$(cd "$1" 2>/dev/null && pwd) || { echo "dev: no such directory: $1" >&2; exit 1; }
   session=$(basename "$dir" | tr '.:' '__')
@@ -22,10 +35,10 @@ fi
 build_layout() {
   tmux new-session -d -s "$session" -c "$dir" -x "$(tput cols 2>/dev/null || echo 200)" -y "$(tput lines 2>/dev/null || echo 50)"
   tmux split-window -h -t "$session" -c "$dir"            # right pane, full height
-  tmux send-keys -t "$session:.2" 'nvim .' Enter          # right runs nvim (shell stays if nvim exits)
+  tmux send-keys -t "$session:.2" "$nvim_cmd ." Enter     # right runs nvim (shell stays if nvim exits)
   tmux select-pane -t "$session:.1"                       # back to the left pane
   tmux split-window -v -t "$session:.1" -c "$dir"         # split the left column top/bottom
-  tmux send-keys -t "$session:.1" 'claude' Enter          # top-left runs Claude (shell stays if Claude exits)
+  tmux send-keys -t "$session:.1" "$claude_cmd" Enter     # top-left runs Claude (shell stays if Claude exits)
   tmux select-pane -t "$session:.1"
 }
 

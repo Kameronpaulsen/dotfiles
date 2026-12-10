@@ -1,0 +1,4 @@
+# This repo is meant to be checked out and run on Linux/macOS/WSL as well as Windows.
+# Force LF everywhere so Windows git (commonly core.autocrlf=true) doesn't rewrite shell
+# scripts to CRLF -- CRLF breaks the `#!/usr/bin/env bash` shebang (env looks up "bash\r").
+* text=auto eol=lf
